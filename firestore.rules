@@ -1,0 +1,211 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isValidEnvironment(env) {
+      return env is string && (env == 'outpost' || env == 'cryolab' || env == 'forest');
+    }
+
+    function isValidMode(mode) {
+      return mode is string && (mode == 'solo' || mode == 'coop');
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'totalKills', 'highestWave',
+          'totalScore', 'gamesPlayed', 'scrapEarned', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'photoUrl', 'totalKills', 'highestWave',
+          'totalScore', 'gamesPlayed', 'scrapEarned', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        data.totalKills is int && data.totalKills >= 0 && data.totalKills <= 10000000 &&
+        data.highestWave is int && data.highestWave >= 0 && data.highestWave <= 999 &&
+        data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 1000000000 &&
+        data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 1000000 &&
+        data.scrapEarned is int && data.scrapEarned >= 0 && data.scrapEarned <= 100000000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'uid', 'playerName', 'environment', 'mode', 'score',
+          'waveReached', 'kills', 'headshots', 'objectivesCompleted',
+          'durationSec', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'playerName', 'environment', 'mode', 'score',
+          'waveReached', 'kills', 'headshots', 'objectivesCompleted',
+          'durationSec', 'createdAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 32 &&
+        isValidEnvironment(data.environment) &&
+        isValidMode(data.mode) &&
+        data.score is int && data.score >= 0 && data.score <= 10000000 &&
+        data.waveReached is int && data.waveReached >= 1 && data.waveReached <= 999 &&
+        data.kills is int && data.kills >= 0 && data.kills <= 100000 &&
+        data.headshots is int && data.headshots >= 0 && data.headshots <= 100000 &&
+        data.objectivesCompleted is int && data.objectivesCompleted >= 0 && data.objectivesCompleted <= 1000 &&
+        data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCoopRoom(data, roomId) {
+      return data.keys().hasAll([
+          'roomCode', 'hostUid', 'hostName', 'environment',
+          'status', 'playerCount', 'maxPlayers', 'isPublic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'roomCode', 'hostUid', 'hostName', 'environment',
+          'status', 'playerCount', 'maxPlayers', 'isPublic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidRoomCode(data.roomCode) &&
+        data.roomCode == roomId &&
+        isValidId(data.hostUid) &&
+        data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 32 &&
+        isValidEnvironment(data.environment) &&
+        data.status is string && (data.status == 'waiting' || data.status == 'in_game' || data.status == 'closed') &&
+        data.playerCount is int && data.playerCount >= 0 && data.playerCount <= 4 &&
+        data.maxPlayers is int && data.maxPlayers >= 2 && data.maxPlayers <= 4 &&
+        data.isPublic is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSurvivalRun(data) {
+      return data.keys().hasAll([
+          'uid', 'environment', 'mode', 'waveReached', 'kills',
+          'headshots', 'score', 'objectivesCompleted', 'outcome',
+          'durationSec', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'environment', 'mode', 'waveReached', 'kills',
+          'headshots', 'score', 'objectivesCompleted', 'outcome',
+          'durationSec', 'createdAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        isValidEnvironment(data.environment) &&
+        isValidMode(data.mode) &&
+        data.waveReached is int && data.waveReached >= 1 && data.waveReached <= 999 &&
+        data.kills is int && data.kills >= 0 && data.kills <= 100000 &&
+        data.headshots is int && data.headshots >= 0 && data.headshots <= 100000 &&
+        data.score is int && data.score >= 0 && data.score <= 10000000 &&
+        data.objectivesCompleted is int && data.objectivesCompleted >= 0 && data.objectivesCompleted <= 1000 &&
+        data.outcome is string && (data.outcome == 'extracted' || data.outcome == 'overrun') &&
+        data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400 &&
+        data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidPlayerProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidPlayerProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoUrl', 'totalKills', 'highestWave',
+          'totalScore', 'gamesPlayed', 'scrapEarned', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /leaderboards/{entryId} {
+      allow get: if isValidId(entryId);
+      allow list: if true;
+      allow create: if isVerifiedUser() &&
+        isValidId(entryId) &&
+        isValidLeaderboardEntry(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /rooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      allow list: if isSignedIn() && (
+        (existing().isPublic == true && existing().status == 'waiting') ||
+        existing().hostUid == request.auth.uid
+      );
+      allow create: if isVerifiedUser() &&
+        isValidRoomCode(roomId) &&
+        isValidCoopRoom(incoming(), roomId) &&
+        incoming().hostUid == request.auth.uid &&
+        incoming().status == 'waiting' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidRoomCode(roomId) &&
+        existing().hostUid == request.auth.uid &&
+        existing().status != 'closed' &&
+        isValidCoopRoom(incoming(), roomId) &&
+        incoming().hostUid == existing().hostUid &&
+        incoming().roomCode == existing().roomCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['environment', 'status', 'playerCount', 'isPublic', 'updatedAt'])) ||
+          (incoming().status == 'closed' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'playerCount', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    match /runs/{runId} {
+      allow get: if isSignedIn() && isValidId(runId) && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && existing().uid == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(runId) &&
+        isValidSurvivalRun(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

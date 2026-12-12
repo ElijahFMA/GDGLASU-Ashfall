@@ -1,0 +1,260 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Persistent survival career statistics for an authenticated player.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "totalKills": {
+          "type": "integer"
+        },
+        "highestWave": {
+          "type": "integer"
+        },
+        "totalScore": {
+          "type": "integer"
+        },
+        "gamesPlayed": {
+          "type": "integer"
+        },
+        "scrapEarned": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "totalKills",
+        "highestWave",
+        "totalScore",
+        "gamesPlayed",
+        "scrapEarned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Verified survival run score submitted to the global leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "environment": {
+          "type": "string",
+          "enum": ["outpost", "cryolab", "forest"]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["solo", "coop"]
+        },
+        "score": {
+          "type": "integer"
+        },
+        "waveReached": {
+          "type": "integer"
+        },
+        "kills": {
+          "type": "integer"
+        },
+        "headshots": {
+          "type": "integer"
+        },
+        "objectivesCompleted": {
+          "type": "integer"
+        },
+        "durationSec": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "playerName",
+        "environment",
+        "mode",
+        "score",
+        "waveReached",
+        "kills",
+        "headshots",
+        "objectivesCompleted",
+        "durationSec",
+        "createdAt"
+      ]
+    },
+    "CoopRoom": {
+      "title": "CoopRoom",
+      "description": "Multiplayer squad lobby directory entry synced with the real-time WebSocket server.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{6}$",
+          "minLength": 6,
+          "maxLength": 6
+        },
+        "hostUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "environment": {
+          "type": "string",
+          "enum": ["outpost", "cryolab", "forest"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "in_game", "closed"]
+        },
+        "playerCount": {
+          "type": "integer"
+        },
+        "maxPlayers": {
+          "type": "integer"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomCode",
+        "hostUid",
+        "hostName",
+        "environment",
+        "status",
+        "playerCount",
+        "maxPlayers",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SurvivalRun": {
+      "title": "SurvivalRun",
+      "description": "Personal match history record for an authenticated survivor.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "environment": {
+          "type": "string",
+          "enum": ["outpost", "cryolab", "forest"]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["solo", "coop"]
+        },
+        "waveReached": {
+          "type": "integer"
+        },
+        "kills": {
+          "type": "integer"
+        },
+        "headshots": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "objectivesCompleted": {
+          "type": "integer"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["extracted", "overrun"]
+        },
+        "durationSec": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "environment",
+        "mode",
+        "waveReached",
+        "kills",
+        "headshots",
+        "score",
+        "objectivesCompleted",
+        "outcome",
+        "durationSec",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Owner-only survival career profile without PII."
+    },
+    "/leaderboards/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global survival leaderboard entries."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/CoopRoom" },
+      "description": "Online co-op squad lobby directory."
+    },
+    "/runs/{runId}": {
+      "schema": { "$ref": "#/entities/SurvivalRun" },
+      "description": "Authenticated player's personal match history."
+    }
+  }
+}

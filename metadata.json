@@ -1,0 +1,6 @@
+{
+  "name": "Ashfall Protocol",
+  "description": "3D zombie survival shooter with three atmospheric environments, dynamic lighting, procedural Web Audio sound effects, single-player and online co-op multiplayer, wave objectives, and global Firebase leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
